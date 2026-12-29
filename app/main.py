@@ -293,6 +293,35 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             ),
         )
 
+    @app.get("/history", response_class=HTMLResponse)
+    async def history_view(request: Request):
+        if not is_authenticated(request, settings):
+            return _redirect_login(request)
+
+        today = _today(settings)
+        filters = _read_filters(request)
+        filters["status"] = "filed"
+        filters["bucket"] = ""
+        summary = services.compute_summary(settings.database_path, today)
+        items = services.list_deadlines(
+            settings.database_path,
+            today,
+            q=filters["q"],
+            task_type=filters["task_type"],
+            status="filed",
+        )
+        return templates.TemplateResponse(
+            request=request,
+            name="history.html",
+            context=render_base_context(
+                request,
+                items=items,
+                summary=summary,
+                filters=filters,
+                oob=False,
+            ),
+        )
+
     @app.get("/deadlines", response_class=HTMLResponse)
     async def list_deadlines_partial(request: Request):
         if not is_authenticated(request, settings):
@@ -310,6 +339,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         client_name = str(form.get("client_name", ""))
         task_type = str(form.get("task_type", ""))
         due_date = str(form.get("due_date", ""))
+        reply_flag = 1 if str(form.get("waiting_for_reply", "")).strip().lower() in {"1", "true", "yes", "on"} else 0
 
         try:
             created = services.create_deadline(
@@ -318,6 +348,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 task_type,
                 due_date,
                 _today(settings),
+                waiting_for_reply=reply_flag,
             )
         except ValueError as exc:
             if not _is_htmx(request):
@@ -387,6 +418,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         client_name = str(form.get("client_name", ""))
         task_type = str(form.get("task_type", ""))
         due_date = str(form.get("due_date", ""))
+        reply_raw = str(form.get("waiting_for_reply", "")).strip().lower()
+        reply_flag = 1 if reply_raw in {"1", "true", "yes", "on"} else 0
 
         try:
             updated = services.update_deadline(
@@ -396,6 +429,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 task_type,
                 due_date,
                 _today(settings),
+                waiting_for_reply=reply_flag,
             )
         except ValueError as exc:
             existing = services.get_deadline(settings.database_path, deadline_id, _today(settings))
@@ -515,6 +549,29 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             toast={
                 "kind": "info",
                 "message": f"Reopened {item['client_name']} — {item['task_type']}.",
+            },
+        )
+
+    @app.post("/deadlines/{deadline_id}/toggle-waiting", response_class=HTMLResponse)
+    async def toggle_waiting_route(request: Request, deadline_id: int):
+        if not is_authenticated(request, settings):
+            return _redirect_login(request)
+
+        form = await request.form()
+        filters = _read_filters(request, form)
+        item = services.toggle_waiting_for_reply(
+            settings.database_path, deadline_id, _today(settings)
+        )
+        if not item:
+            raise HTTPException(status_code=404, detail="Deadline not found.")
+
+        state = "waiting for customer reply" if item["waiting_for_reply"] else "no longer waiting"
+        return render_state_response(
+            request,
+            filters,
+            toast={
+                "kind": "info",
+                "message": f"{item['client_name']} — {state}.",
             },
         )
 

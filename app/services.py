@@ -140,6 +140,7 @@ def decorate_row(row: sqlite3.Row, today: date) -> dict[str, Any]:
         "days": days,
         "renewed_task_id": row["renewed_task_id"] if "renewed_task_id" in row.keys() else None,
         "action_type": row["action_type"] if "action_type" in row.keys() else None,
+        "waiting_for_reply": bool(row["waiting_for_reply"]) if "waiting_for_reply" in row.keys() else False,
     }
 
 
@@ -218,6 +219,7 @@ def create_deadline(
     task_type: str,
     due_date_raw: str,
     today: date,
+    waiting_for_reply: int = 0,
 ) -> dict[str, Any]:
     name = " ".join(client_name.strip().split())
     if not name:
@@ -227,14 +229,15 @@ def create_deadline(
     normalized_task = normalize_task_type(task_type)
     due = parse_due_date(due_date_raw)
     now = utc_now_iso()
+    reply_flag = 1 if waiting_for_reply else 0
 
     with db_session(db_path) as conn:
         cur = conn.execute(
             """
-            INSERT INTO deadlines (client_name, task_type, due_date, status, filed_at, created_at, updated_at)
-            VALUES (?, ?, ?, 'active', NULL, ?, ?)
+            INSERT INTO deadlines (client_name, task_type, due_date, status, filed_at, waiting_for_reply, created_at, updated_at)
+            VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)
             """,
-            (name, normalized_task, due.isoformat(), now, now),
+            (name, normalized_task, due.isoformat(), reply_flag, now, now),
         )
         new_id = cur.lastrowid
         row = conn.execute("SELECT * FROM deadlines WHERE id = ?", (new_id,)).fetchone()
@@ -249,6 +252,7 @@ def update_deadline(
     task_type: str,
     due_date_raw: str,
     today: date,
+    waiting_for_reply: int | None = None,
 ) -> dict[str, Any] | None:
     name = " ".join(client_name.strip().split())
     if not name:
@@ -260,13 +264,47 @@ def update_deadline(
     now = utc_now_iso()
 
     with db_session(db_path) as conn:
+        if waiting_for_reply is None:
+            cur = conn.execute(
+                """
+                UPDATE deadlines
+                SET client_name = ?, task_type = ?, due_date = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (name, normalized_task, due.isoformat(), now, deadline_id),
+            )
+        else:
+            cur = conn.execute(
+                """
+                UPDATE deadlines
+                SET client_name = ?, task_type = ?, due_date = ?, waiting_for_reply = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (name, normalized_task, due.isoformat(), 1 if waiting_for_reply else 0, now, deadline_id),
+            )
+        if cur.rowcount == 0:
+            return None
+        row = conn.execute("SELECT * FROM deadlines WHERE id = ?", (deadline_id,)).fetchone()
+    assert row is not None
+    return decorate_row(row, today)
+
+
+def toggle_waiting_for_reply(
+    db_path: Path,
+    deadline_id: int,
+    today: date,
+) -> dict[str, Any] | None:
+    """Flip the waiting_for_reply flag on a deadline and return the updated row."""
+    now = utc_now_iso()
+    with db_session(db_path) as conn:
         cur = conn.execute(
             """
             UPDATE deadlines
-            SET client_name = ?, task_type = ?, due_date = ?, updated_at = ?
+            SET waiting_for_reply = CASE WHEN waiting_for_reply = 1 THEN 0 ELSE 1 END,
+                updated_at = ?
             WHERE id = ?
             """,
-            (name, normalized_task, due.isoformat(), now, deadline_id),
+            (now, deadline_id),
         )
         if cur.rowcount == 0:
             return None

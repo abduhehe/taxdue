@@ -1,5 +1,5 @@
 <tr id="deadline-row-{{ item.id }}" class="editing-row">
-  <td colspan="5" class="px-4 py-3">
+  <td colspan="6" class="px-4 py-3">
     <form
       hx-put="/deadlines/{{ item.id }}"
       hx-target="#deadline-table-container"
@@ -8,7 +8,7 @@
       class="flex flex-col gap-2"
       onkeydown="if (event.key === 'Escape') { this.querySelector('[data-cancel-edit]')?.click(); }"
     >
-      <div class="grid grid-cols-1 md:grid-cols-[1fr_200px_170px_auto] gap-2.5 items-center">
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_180px_150px_130px_auto] gap-2.5 items-center">
         <input
           name="client_name"
           type="text"
@@ -37,6 +37,14 @@
           aria-label="Due date"
           class="w-full rounded-lg border border-sky-300 bg-app px-2.5 py-1.5 text-sm text-app tabular-nums focus:border-brand-600"
         >
+        <select
+          name="waiting_for_reply"
+          aria-label="Waiting for customer reply"
+          class="w-full rounded-lg border border-sky-300 bg-app px-2 py-1.5 text-xs text-app focus:border-brand-600"
+        >
+          <option value="0" {% if not item.waiting_for_reply %}selected{% endif %}>No</option>
+          <option value="1" {% if item.waiting_for_reply %}selected{% endif %}>Yes</option>
+        </select>
         <div class="flex items-center justify-end gap-1.5">
           <button
             type="submit"

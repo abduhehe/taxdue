@@ -7,7 +7,7 @@
   {% if oob %}hx-swap-oob="outerHTML:#quick-add-form"{% endif %}
   class="bg-app border border-app rounded-2xl shadow-sm p-3.5 sm:p-4"
 >
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_210px_175px_auto] gap-2.5 items-end">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_180px_160px_120px_auto] gap-2.5 items-end">
     <div>
       <label for="qa-client-name" class="block text-[11px] font-medium uppercase tracking-wider text-app/70 mb-1">Client Name</label>
       <input
@@ -49,6 +49,18 @@
         value="{{ quick_add_values.due_date if quick_add_values else '' }}"
         class="w-full rounded-lg border border-app bg-app/70 px-3 py-2 text-sm text-app tabular-nums transition focus:bg-app focus:border-brand-600"
       >
+    </div>
+
+    <div>
+      <label for="qa-waiting" class="block text-[11px] font-medium uppercase tracking-wider text-app/70 mb-1">Waiting for reply</label>
+      <select
+        id="qa-waiting"
+        name="waiting_for_reply"
+        class="w-full rounded-lg border border-app bg-app/70 px-2 py-2 text-sm text-app transition focus:bg-app focus:border-brand-600"
+      >
+        <option value="0" selected>No</option>
+        <option value="1">Yes</option>
+      </select>
     </div>
 
     <button

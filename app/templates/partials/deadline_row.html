@@ -48,6 +48,40 @@
     {% endif %}
   </td>
 
+  <td class="py-3.5 px-3 align-middle whitespace-nowrap no-print">
+    {% if item.status == 'active' %}
+      {% if item.waiting_for_reply %}
+      <button
+        type="button"
+        hx-post="/deadlines/{{ item.id }}/toggle-waiting"
+        hx-target="#deadline-table-container"
+        hx-swap="outerHTML"
+        hx-include="#filter-form"
+        title="Toggle waiting for customer reply"
+        aria-label="Toggle waiting for customer reply"
+        class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100"
+      >
+        <span aria-hidden="true">✓</span> Yes
+      </button>
+      {% else %}
+      <button
+        type="button"
+        hx-post="/deadlines/{{ item.id }}/toggle-waiting"
+        hx-target="#deadline-table-container"
+        hx-swap="outerHTML"
+        hx-include="#filter-form"
+        title="Toggle waiting for customer reply"
+        aria-label="Toggle waiting for customer reply"
+        class="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700 transition hover:bg-red-100"
+      >
+        <span aria-hidden="true">✗</span> No
+      </button>
+      {% endif %}
+    {% else %}
+      <span class="text-xs text-app/50" title="Completed">&mdash;</span>
+    {% endif %}
+  </td>
+
   <td class="py-3.5 pl-3 pr-5 align-middle text-right whitespace-nowrap no-print">
     <div class="inline-flex items-center justify-end gap-1.5">
       {% if request.path == '/history' %}
@@ -56,7 +90,7 @@
         <button
           type="button"
           hx-post="/deadlines/{{ item.id }}/reopen"
-          hx-target="#history-table-container"
+          hx-target="#deadline-table-container"
           hx-swap="outerHTML"
           hx-include="#filter-form"
           title="Reopen as active"
@@ -67,33 +101,34 @@
       </div>
       {% else %}
       {% if item.status == 'active' %}
-      <!-- Segmented one-click Mark Filed + Roll Forward +1 year -->
+      <!-- Segmented one-click: +1 year (primary) then Mark as Done (secondary) -->
       <div class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50/60 overflow-hidden shadow-sm">
-        <button
-          type="button"
-          hx-post="/deadlines/{{ item.id }}/file"
-          hx-target="#deadline-table-container"
-          hx-swap="outerHTML"
-          hx-include="#filter-form"
-          title="Mark as filed"
-          class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>Mark Filed</span>
-        </button>
         <button
           type="button"
           hx-post="/deadlines/{{ item.id }}/file?roll_forward=true"
           hx-target="#deadline-table-container"
           hx-swap="outerHTML"
           hx-include="#filter-form"
-          title="Mark filed and create next year's deadline ({{ item.next_due_date_display }})"
+          title="Mark done and create next year's deadline ({{ item.next_due_date_display }})"
           aria-label="Mark filed and roll forward one year to {{ item.next_due_date_display }}"
-          class="px-2 py-1 text-[11px] font-semibold text-emerald-700 border-l border-emerald-200 transition hover:bg-emerald-600 hover:text-white tabular-nums"
+          class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100"
         >
-          +1y
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>+1y</span>
+        </button>
+        <button
+          type="button"
+          hx-post="/deadlines/{{ item.id }}/file"
+          hx-target="#deadline-table-container"
+          hx-swap="outerHTML"
+          hx-include="#filter-form"
+          title="Mark as done (move to History)"
+          aria-label="Mark {{ item.client_name }} done"
+          class="px-2 py-1 text-[11px] font-semibold text-emerald-700 border-l border-emerald-200 transition hover:bg-emerald-600 hover:text-white"
+        >
+          Mark Done
         </button>
       </div>
       {% else %}
