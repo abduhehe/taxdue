@@ -1,0 +1,64 @@
+<tr id="deadline-row-{{ item.id }}" class="editing-row">
+  <td colspan="5" class="px-4 py-3">
+    <form
+      hx-put="/deadlines/{{ item.id }}"
+      hx-target="#deadline-table-container"
+      hx-swap="outerHTML"
+      hx-include="#filter-form"
+      class="flex flex-col gap-2"
+      onkeydown="if (event.key === 'Escape') { this.querySelector('[data-cancel-edit]')?.click(); }"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_200px_170px_auto] gap-2.5 items-center">
+        <input
+          name="client_name"
+          type="text"
+          required
+          maxlength="200"
+          autofocus
+          value="{{ item.client_name }}"
+          aria-label="Client name"
+          class="w-full rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-brand-600"
+        >
+        <select
+          name="task_type"
+          required
+          aria-label="Task type"
+          class="w-full rounded-lg border border-sky-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-brand-600"
+        >
+          {% for t in task_types %}
+          <option value="{{ t }}" {% if item.task_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+        <input
+          name="due_date"
+          type="date"
+          required
+          value="{{ item.due_date }}"
+          aria-label="Due date"
+          class="w-full rounded-lg border border-sky-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 tabular-nums focus:border-brand-600"
+        >
+        <div class="flex items-center justify-end gap-1.5">
+          <button
+            type="submit"
+            class="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-brand-700"
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            data-cancel-edit
+            hx-get="/deadlines/{{ item.id }}/row"
+            hx-target="#deadline-row-{{ item.id }}"
+            hx-swap="outerHTML"
+            class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+      {% if error %}
+      <p role="alert" class="text-xs text-red-600 font-medium">{{ error }}</p>
+      {% endif %}
+    </form>
+  </td>
+</tr>

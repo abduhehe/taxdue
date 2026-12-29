@@ -1,0 +1,74 @@
+{% set cards = [
+  {
+    "key": "overdue",
+    "label": "Overdue",
+    "sub": "Past due date",
+    "count": summary.overdue,
+    "dot": "bg-red-500",
+    "count_cls": "text-red-700" if summary.overdue > 0 else "text-slate-900",
+    "active_cls": "ring-2 ring-red-500 border-red-300 bg-red-50/40",
+    "badge_cls": "bg-red-50 text-red-700",
+  },
+  {
+    "key": "due_1m",
+    "label": "Due < 1m",
+    "sub": "Within 30 days",
+    "count": summary.due_1m,
+    "dot": "bg-amber-500",
+    "count_cls": "text-amber-800" if summary.due_1m > 0 else "text-slate-900",
+    "active_cls": "ring-2 ring-amber-500 border-amber-300 bg-amber-50/40",
+    "badge_cls": "bg-amber-50 text-amber-800",
+  },
+  {
+    "key": "due_3m",
+    "label": "Due < 3m",
+    "sub": "31–90 days",
+    "count": summary.due_3m,
+    "dot": "bg-sky-500",
+    "count_cls": "text-sky-800" if summary.due_3m > 0 else "text-slate-900",
+    "active_cls": "ring-2 ring-sky-500 border-sky-300 bg-sky-50/40",
+    "badge_cls": "bg-sky-50 text-sky-700",
+  },
+  {
+    "key": "due_6m",
+    "label": "Due < 6m",
+    "sub": "91–180 days",
+    "count": summary.due_6m,
+    "dot": "bg-teal-500",
+    "count_cls": "text-teal-800" if summary.due_6m > 0 else "text-slate-900",
+    "active_cls": "ring-2 ring-teal-500 border-teal-300 bg-teal-50/40",
+    "badge_cls": "bg-teal-50 text-teal-700",
+  },
+] %}
+
+<section
+  id="summary-cards"
+  aria-label="Deadline summary"
+  {% if oob %}hx-swap-oob="outerHTML:#summary-cards"{% endif %}
+  class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+>
+  {% for card in cards %}
+  {% set is_active = (filters.bucket == card.key) %}
+  <button
+    id="card-{{ card.key }}"
+    type="button"
+    onclick="setBucketFilter('{{ card.key }}')"
+    aria-pressed="{{ 'true' if is_active else 'false' }}"
+    class="text-left rounded-2xl border p-4 sm:p-5 transition duration-150 bg-white shadow-sm hover:border-slate-300 hover:shadow {{ card.active_cls if is_active else 'border-slate-200' }}"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600">
+        <span class="w-2 h-2 rounded-full {{ card.dot }}"></span>
+        {{ card.label }}
+      </span>
+      {% if is_active %}
+      <span class="text-[11px] font-medium px-1.5 py-0.5 rounded-md {{ card.badge_cls }}">Filtered</span>
+      {% endif %}
+    </div>
+    <div class="mt-2.5 flex items-baseline justify-between gap-2">
+      <span class="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums {{ card.count_cls }}">{{ card.count }}</span>
+      <span class="text-[11px] text-slate-400">{{ card.sub }}</span>
+    </div>
+  </button>
+  {% endfor %}
+</section>

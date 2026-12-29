@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Sign in — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="flex-1 flex items-center justify-center px-4 py-12">
+  <div class="w-full max-w-sm">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="m9 16 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold tracking-tight text-slate-900">{{ app_title }}</h1>
+          <p class="text-xs text-slate-500">UK tax deadline tracker</p>
+        </div>
+      </div>
+
+      {% if error %}
+      <div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 flex items-start gap-2">
+        <svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <form method="post" action="/login" class="space-y-4">
+        <div>
+          <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            required
+            autofocus
+            autocomplete="current-password"
+            placeholder="Enter access password"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-600 focus:ring-0"
+          >
+        </div>
+        <button
+          id="login-submit"
+          type="submit"
+          class="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99]"
+        >
+          Unlock {{ app_title }}
+        </button>
+      </form>
+    </div>
+
+    <p class="mt-4 text-center text-xs text-slate-400 tabular-nums">
+      Self-hosted instance &middot; {{ today_display }}
+    </p>
+  </div>
+</main>
+{% endblock %}

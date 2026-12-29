@@ -1,0 +1,106 @@
+<div
+  id="deadline-table-container"
+  {% if oob %}hx-swap-oob="outerHTML:#deadline-table-container"{% endif %}
+>
+  {% set has_filters = filters.q or filters.task_type or filters.bucket or (filters.status != 'active') %}
+  {% if has_filters %}
+  <div class="px-4 py-2 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center gap-2 text-xs no-print">
+    <span class="text-slate-500 font-medium">Filters:</span>
+    {% if filters.bucket %}
+    <span class="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-slate-700 font-medium">
+      {{ urgency_labels.get(filters.bucket, filters.bucket) }}
+      <button type="button" onclick="setBucketFilter('{{ filters.bucket }}')" class="text-slate-400 hover:text-slate-700" aria-label="Clear urgency filter">&times;</button>
+    </span>
+    {% endif %}
+    {% if filters.task_type %}
+    <span class="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-slate-700 font-medium">
+      {{ filters.task_type }}
+    </span>
+    {% endif %}
+    {% if filters.status != 'active' %}
+    <span class="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-slate-700 font-medium capitalize">
+      Status: {{ filters.status }}
+    </span>
+    {% endif %}
+    {% if filters.q %}
+    <span class="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-slate-700 font-medium">
+      &ldquo;{{ filters.q }}&rdquo;
+    </span>
+    {% endif %}
+    <button
+      type="button"
+      onclick="clearAllFilters()"
+      class="ml-auto text-brand-600 hover:text-brand-700 font-medium underline underline-offset-2"
+    >
+      Clear all
+    </button>
+  </div>
+  {% endif %}
+
+  {% if items %}
+  <div class="overflow-x-auto table-scroll">
+    <table class="w-full text-left border-collapse min-w-[700px]">
+      <thead>
+        <tr class="border-b border-slate-200 bg-slate-50/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <th scope="col" class="py-3 pl-5 pr-3">Client</th>
+          <th scope="col" class="py-3 px-3">Task Type</th>
+          <th scope="col" class="py-3 px-3">Due Date</th>
+          <th scope="col" class="py-3 px-3">Urgency</th>
+          <th scope="col" class="py-3 pl-3 pr-5 text-right no-print">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 text-sm">
+        {% for item in items %}
+        {% include "partials/deadline_row.html" %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/40 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 tabular-nums">
+    <span>
+      Showing <strong class="font-semibold text-slate-700">{{ items|length }}</strong>
+      {{ 'deadline' if items|length == 1 else 'deadlines' }}
+      {% if filters.status == 'active' %}&middot; sorted by soonest due date{% endif %}
+    </span>
+    <span>
+      {{ summary.active_total }} active &middot; {{ summary.filed_total }} filed
+    </span>
+  </div>
+
+  {% else %}
+  <div class="px-6 py-16 text-center">
+    <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+    </div>
+    {% if has_filters %}
+    <h2 class="text-sm font-semibold text-slate-900">No matching deadlines</h2>
+    <p class="text-xs text-slate-500 mt-1">Try adjusting your search or clearing the active filters.</p>
+    <button
+      type="button"
+      onclick="clearAllFilters()"
+      class="mt-4 inline-flex items-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+    >
+      Clear filters
+    </button>
+    {% else %}
+    <h2 class="text-sm font-semibold text-slate-900">No deadlines tracked yet</h2>
+    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+      Add your first deadline using the quick-add bar above, or upload a 3-column CSV spreadsheet to import clients in bulk.
+    </p>
+    <button
+      type="button"
+      onclick="openImportModal()"
+      class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+    >
+      Import CSV
+    </button>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>

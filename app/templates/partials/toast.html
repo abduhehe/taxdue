@@ -1,0 +1,40 @@
+{% set tone = {
+  "success": "border-emerald-200 bg-white text-slate-900",
+  "error": "border-red-200 bg-red-50 text-red-800",
+  "info": "border-slate-200 bg-white text-slate-800",
+} %}
+{% set dot = {
+  "success": "bg-emerald-500",
+  "error": "bg-red-500",
+  "info": "bg-sky-500",
+} %}
+
+<div id="toast-container" {% if oob %}hx-swap-oob="innerHTML:#toast-container"{% endif %}>
+  <div
+    data-toast
+    class="toast-enter pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg {{ tone.get(toast.kind, tone['info']) }}"
+  >
+    <span class="w-2 h-2 rounded-full shrink-0 {{ dot.get(toast.kind, dot['info']) }}"></span>
+    <span class="text-xs sm:text-sm leading-snug">{{ toast.message }}</span>
+
+    {% if toast.action_label and toast.action_url %}
+    <button
+      type="button"
+      hx-post="{{ toast.action_url }}"
+      hx-target="#deadline-table-container"
+      hx-swap="outerHTML"
+      hx-include="#filter-form"
+      class="ml-1 shrink-0 rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-brand-700 whitespace-nowrap"
+    >
+      {{ toast.action_label }}
+    </button>
+    {% endif %}
+
+    <button
+      type="button"
+      onclick="this.closest('[data-toast]').remove()"
+      aria-label="Dismiss notification"
+      class="ml-1 shrink-0 text-slate-400 hover:text-slate-600 text-base leading-none"
+    >&times;</button>
+  </div>
+</div>
