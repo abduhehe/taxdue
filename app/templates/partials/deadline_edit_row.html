@@ -19,6 +19,19 @@
           aria-label="Client name"
           class="w-full rounded-lg border border-sky-300 bg-app px-3 py-1.5 text-sm text-app focus:border-brand-600"
         >
+        {% if error %}
+        <input
+          name="task_type"
+          type="text"
+          required
+          maxlength="80"
+          autocomplete="off"
+          value="{{ item.task_type }}"
+          placeholder="Custom type name"
+          aria-label="Task type"
+          class="w-full rounded-lg border border-sky-300 bg-app px-2.5 py-1.5 text-sm text-app focus:border-brand-600"
+        >
+        {% else %}
         <select
           name="task_type"
           required
@@ -29,6 +42,7 @@
           <option value="{{ t }}" {% if item.task_type == t %}selected{% endif %}>{{ t }}</option>
           {% endfor %}
         </select>
+        {% endif %}
         <input
           name="due_date"
           type="date"

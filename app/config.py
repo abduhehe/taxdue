@@ -21,6 +21,10 @@ TASK_TYPES: tuple[str, ...] = (
     "Accounts",
     "VAT",
     "Confirmation Statement",
+    "P11D",
+    "ATED",
+    "Payroll",
+    "Charity",
 )
 
 

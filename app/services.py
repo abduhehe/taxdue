@@ -76,17 +76,32 @@ def parse_due_date(raw: str) -> date:
     raise ValueError(f"Unrecognised date '{value}'. Use YYYY-MM-DD or DD/MM/YYYY.")
 
 
-def normalize_task_type(raw: str) -> str:
+def resolve_task_type(conn: sqlite3.Connection, raw: str) -> str:
+    """Resolve a (possibly new, possibly aliased) task type against the task_types table.
+
+    New, unrecognised names are registered automatically so they reuse cleanly;
+    matching is case-insensitive and trimmed, and aliases map to their canonical default.
+    """
     value = " ".join(raw.strip().split())
     if not value:
         raise ValueError("Task type is required.")
+    if len(value) > 80:
+        raise ValueError("Task type must be 80 characters or fewer.")
     if value in TASK_TYPES:
         return value
     mapped = TASK_TYPE_ALIASES.get(value.lower())
     if mapped:
         return mapped
-    allowed = ", ".join(TASK_TYPES)
-    raise ValueError(f"Invalid task type '{value}'. Must be one of: {allowed}.")
+    existing = conn.execute(
+        "SELECT name FROM task_types WHERE name = ? COLLATE NOCASE", (value,)
+    ).fetchone()
+    if existing:
+        return existing["name"]
+    conn.execute(
+        "INSERT OR IGNORE INTO task_types (name, created_at) VALUES (?, ?)",
+        (value, utc_now_iso()),
+    )
+    return value
 
 
 def format_uk_date(d: date) -> str:
@@ -183,7 +198,7 @@ def list_deadlines(
         sql += " AND status = ?"
         params.append(status)
 
-    if task_type and task_type in TASK_TYPES:
+    if task_type:
         sql += " AND task_type = ?"
         params.append(task_type)
 
@@ -226,12 +241,12 @@ def create_deadline(
         raise ValueError("Client name is required.")
     if len(name) > 200:
         raise ValueError("Client name must be 200 characters or fewer.")
-    normalized_task = normalize_task_type(task_type)
     due = parse_due_date(due_date_raw)
     now = utc_now_iso()
     reply_flag = 1 if waiting_for_reply else 0
 
     with db_session(db_path) as conn:
+        normalized_task = resolve_task_type(conn, task_type)
         cur = conn.execute(
             """
             INSERT INTO deadlines (client_name, task_type, due_date, status, filed_at, waiting_for_reply, created_at, updated_at)
@@ -259,11 +274,11 @@ def update_deadline(
         raise ValueError("Client name is required.")
     if len(name) > 200:
         raise ValueError("Client name must be 200 characters or fewer.")
-    normalized_task = normalize_task_type(task_type)
     due = parse_due_date(due_date_raw)
     now = utc_now_iso()
 
     with db_session(db_path) as conn:
+        normalized_task = resolve_task_type(conn, task_type)
         if waiting_for_reply is None:
             cur = conn.execute(
                 """
@@ -517,7 +532,7 @@ def import_csv_bytes(
                 continue
 
             try:
-                task_type = normalize_task_type(raw_row[1])
+                task_type = resolve_task_type(conn, raw_row[1])
                 due = parse_due_date(raw_row[2])
             except ValueError as exc:
                 result.errors.append(f"Row {line_no}: {exc}")
@@ -580,6 +595,60 @@ def export_csv_string(db_path: Path) -> str:
             ]
         )
     return output.getvalue()
+
+
+def list_task_type_stats(db_path: Path) -> list[dict[str, Any]]:
+    """All registered task types with the number of active + history tasks using each."""
+    with db_session(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT t.id,
+                   t.name,
+                   (
+                       SELECT COUNT(*)
+                       FROM deadlines d
+                       WHERE d.task_type = t.name COLLATE NOCASE
+                   ) AS usage_count
+            FROM task_types t
+            ORDER BY t.id
+            """
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def add_task_type(db_path: Path, raw_name: str) -> tuple[str, bool]:
+    """Register a new task type; returns (canonical name, created). Case-insensitive dupes ignored."""
+    value = " ".join(raw_name.strip().split())
+    if not value:
+        raise ValueError("Task type name is required.")
+    if len(value) > 80:
+        raise ValueError("Task type name must be 80 characters or fewer.")
+    with db_session(db_path) as conn:
+        existing = conn.execute(
+            "SELECT name FROM task_types WHERE name = ? COLLATE NOCASE", (value,)
+        ).fetchone()
+        if existing:
+            return existing["name"], False
+        conn.execute(
+            "INSERT OR IGNORE INTO task_types (name, created_at) VALUES (?, ?)",
+            (value, utc_now_iso()),
+        )
+    return value, True
+
+
+def delete_task_type(db_path: Path, type_id: int) -> tuple[dict[str, Any] | None, int]:
+    """Delete a task type. Refuses when tasks still use it; returns (row, usage_count)."""
+    with db_session(db_path) as conn:
+        row = conn.execute("SELECT id, name FROM task_types WHERE id = ?", (type_id,)).fetchone()
+        if not row:
+            return None, 0
+        usage = conn.execute(
+            "SELECT COUNT(*) FROM deadlines WHERE task_type = ? COLLATE NOCASE", (row["name"],)
+        ).fetchone()[0]
+        if usage:
+            return dict(row), usage
+        conn.execute("DELETE FROM task_types WHERE id = ?", (type_id,))
+    return dict(row), 0
 
 
 def sample_csv_string() -> str:

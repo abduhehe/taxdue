@@ -1,0 +1,59 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <label for="new-type-input" class="text-xs font-medium text-app mr-1">New Type</label>
+    <input
+      id="new-type-input"
+      name="new_type"
+      type="text"
+      autocomplete="off"
+      placeholder="e.g. P11D, ATED, Payroll…"
+      class="flex-1 min-w-40 rounded-lg border border-app bg-app/70 px-3 py-2 text-sm text-app placeholder:text-app/70 transition focus:bg-app focus:border-brand-600"
+    >
+    <button
+      id="types-add-btn"
+      type="submit"
+      hx-post="/types/add"
+      hx-include="#new-type-input"
+      hx-target="#type-modal-body"
+      hx-swap="innerHTML"
+      class="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-brand-700"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Add Type</span>
+    </button>
+  </div>
+
+  <ul class="border border-app rounded-xl divide-y divide-app overflow-hidden">
+    {% for t in types %}
+    <li class="flex items-center gap-3 bg-app px-3.5 py-2.5" id="type-row-{{ t.id }}">
+      <span class="text-sm font-medium text-app">{{ t.name }}</span>
+      <span class="text-[11px] text-app/70 tabular-nums">
+        {% if t.usage_count == 0 %}not in use{% else %}{{ t.usage_count }} task{{ "s" if t.usage_count != 1 else "" }} (active + history){% endif %}
+      </span>
+      <span class="flex-1"></span>
+      {% if t.usage_count == 0 %}
+      <button
+        type="button"
+        hx-post="/types/{{ t.id }}/delete"
+        hx-target="#type-modal-body"
+        hx-swap="innerHTML"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-app bg-app px-2.5 py-1.5 text-xs font-medium text-app/70 shadow-sm transition hover:border-red-300 hover:text-red-600"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Delete</span>
+      </button>
+      {% else %}
+      <span class="text-[11px] font-medium text-app/40 select-none">locked</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <p class="text-xs text-app/70">New types appear in the Quick-Add, Edit, and Filter dropdowns straight away. Types assigned to active or history tasks can't be deleted.</p>
+</div>

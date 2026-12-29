@@ -23,8 +23,8 @@ from app.auth import (
     set_session_cookie,
     verify_password,
 )
-from app.config import TASK_TYPES, Settings, load_settings
-from app.database import check_db_health, init_db
+from app.config import Settings, load_settings
+from app.database import check_db_health, get_task_type_names, init_db
 
 BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = BASE_DIR / "templates"
@@ -76,8 +76,6 @@ def _read_filters(request: Request, params: Any = None) -> dict[str, str]:
     if bucket not in {"overdue", "due_1m", "due_3m", "due_6m", "later"}:
         bucket = ""
     task_type = _pick("f_task_type", "task_type", "")
-    if task_type not in TASK_TYPES:
-        task_type = ""
     return {
         "q": _pick("f_q", "q", ""),
         "task_type": task_type,
@@ -137,7 +135,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         ctx: dict[str, Any] = {
             "request": request,
             "app_title": settings.app_title,
-            "task_types": TASK_TYPES,
+            "task_types": get_task_type_names(settings.database_path),
             "auth_enabled": settings.auth_enabled,
             "today_iso": today.isoformat(),
             "today_display": services.format_uk_date(today),
@@ -435,6 +433,10 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             existing = services.get_deadline(settings.database_path, deadline_id, _today(settings))
             if not existing:
                 raise HTTPException(status_code=404, detail="Deadline not found.") from exc
+            try:
+                services.add_task_type(settings.database_path, task_type)
+            except ValueError:
+                pass
             existing["client_name"] = client_name
             existing["task_type"] = task_type
             existing["due_date"] = due_date
@@ -665,6 +667,70 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                     },
                     oob=True,
                 )
+            ),
+        ]
+        return HTMLResponse("\n".join(parts))
+
+    def render_types_html(request: Request) -> HTMLResponse:
+        types = services.list_task_type_stats(settings.database_path)
+        body = templates.get_template("partials/types_manage.html").render(
+            render_base_context(request, types=types)
+        )
+        return HTMLResponse(body)
+
+    @app.get("/types/manage", response_class=HTMLResponse)
+    async def manage_types(request: Request):
+        if not is_authenticated(request, settings):
+            return _redirect_login(request)
+        return render_types_html(request)
+
+    @app.post("/types/add", response_class=HTMLResponse)
+    async def add_type(request: Request):
+        if not is_authenticated(request, settings):
+            return _redirect_login(request)
+
+        form = await request.form()
+        raw_name = str(form.get("new_type", ""))
+        try:
+            name, created = services.add_task_type(settings.database_path, raw_name)
+        except ValueError as exc:
+            toast = {"kind": "error", "message": str(exc)}
+        else:
+            toast = {
+                "kind": "success" if created else "info",
+                "message": f"Added task type '{name}'."
+                if created
+                else f"Task type '{name}' already existed.",
+            }
+
+        parts = [
+            render_types_html(request).body.decode(),
+            templates.get_template("partials/toast.html").render(
+                render_base_context(request, toast=toast, oob=True)
+            ),
+        ]
+        return HTMLResponse("\n".join(parts))
+
+    @app.post("/types/{type_id}/delete", response_class=HTMLResponse)
+    async def delete_type(request: Request, type_id: int):
+        if not is_authenticated(request, settings):
+            return _redirect_login(request)
+
+        row, usage = services.delete_task_type(settings.database_path, type_id)
+        if not row:
+            toast = {"kind": "error", "message": "Task type not found."}
+        elif usage:
+            toast = {
+                "kind": "warning",
+                "message": f"'{row['name']}' is used by {usage} task(s) — cannot delete.",
+            }
+        else:
+            toast = {"kind": "success", "message": f"Deleted task type '{row['name']}'."}
+
+        parts = [
+            render_types_html(request).body.decode(),
+            templates.get_template("partials/toast.html").render(
+                render_base_context(request, toast=toast, oob=True)
             ),
         ]
         return HTMLResponse("\n".join(parts))

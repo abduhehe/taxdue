@@ -59,6 +59,19 @@
         </a>
         
         <button
+          id="open-types-btn"
+          type="button"
+          onclick="openTypesModal()"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-app bg-app px-3 py-1.5 text-xs sm:text-sm font-medium text-app shadow-sm transition hover:bg-app/50 hover:border-app/70"
+        >
+          <svg class="w-4 h-4 text-app/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v20"></path>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          <span>Manage Types</span>
+        </button>
+
+        <button
           id="theme-toggle"
           type="button"
           class="inline-flex items-center justify-center rounded-lg border border-app bg-app px-2.5 py-1.5 text-app/70 transition hover:bg-app/50 hover:border-app/70"
@@ -183,6 +196,37 @@
   
   <!-- Toast Container -->
   <div id="toast-container" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-[calc(100%-2.5rem)] sm:w-auto pointer-events-none no-print"></div>
+
+  <!-- Manage Task Types Modal -->
+  <div
+    id="type-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-app/40 backdrop-blur-[1px] no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="type-modal-title"
+    onclick="if (event.target === this) closeTypesModal()"
+  >
+    <div class="modal-panel bg-app border border-app rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-app flex items-center justify-between">
+        <div>
+          <h2 id="type-modal-title" class="text-base font-semibold text-app">Manage Task Types</h2>
+          <p class="text-xs text-app/70 mt-0.5">Add custom types or delete unused ones.</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeTypesModal()"
+          aria-label="Close modal"
+          class="rounded-lg p-1.5 text-app/70 transition hover:bg-app/50 hover:text-app"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="type-modal-body" class="p-6"></div>
+    </div>
+  </div>
   
   <script>
     function openImportModal() {
@@ -197,6 +241,19 @@
     
     function closeImportModal() {
       const modal = document.getElementById("import-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+    
+    function openTypesModal() {
+      const modal = document.getElementById("type-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      htmx.ajax("GET", "/types/manage", { target: "#type-modal-body", swap: "innerHTML" });
+    }
+    
+    function closeTypesModal() {
+      const modal = document.getElementById("type-modal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
@@ -231,6 +288,7 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         closeImportModal();
+        closeTypesModal();
         document.querySelectorAll("details.split-menu[open]").forEach(function (el) {
           el.removeAttribute("open");
         });

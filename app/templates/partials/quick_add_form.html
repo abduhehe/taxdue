@@ -7,7 +7,7 @@
   {% if oob %}hx-swap-oob="outerHTML:#quick-add-form"{% endif %}
   class="bg-app border border-app rounded-2xl shadow-sm p-3.5 sm:p-4"
 >
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_180px_160px_120px_auto] gap-2.5 items-end">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_220px_160px_120px_auto] gap-2.5 items-end">
     <div>
       <label for="qa-client-name" class="block text-[11px] font-medium uppercase tracking-wider text-app/70 mb-1">Client Name</label>
       <input
@@ -26,17 +26,43 @@
 
     <div>
       <label for="qa-task-type" class="block text-[11px] font-medium uppercase tracking-wider text-app/70 mb-1">Task Type</label>
-      <select
-        id="qa-task-type"
-        name="task_type"
-        required
-        class="w-full rounded-lg border border-app bg-app/70 px-3 py-2 text-sm text-app transition focus:bg-app focus:border-brand-600"
-      >
-        {% set selected_task = quick_add_values.task_type if (quick_add_values and quick_add_values.task_type) else task_types[0] %}
-        {% for t in task_types %}
-        <option value="{{ t }}" {% if selected_task == t %}selected{% endif %}>{{ t }}</option>
-        {% endfor %}
-      </select>
+      <div class="flex items-center gap-2">
+        <select
+          id="qa-task-type"
+          name="task_type"
+          required
+          class="min-w-0 flex-1 w-full rounded-lg border border-app bg-app/70 px-3 py-2 text-sm text-app transition focus:bg-app focus:border-brand-600"
+        >
+          {% set selected_task = quick_add_values.task_type if (quick_add_values and quick_add_values.task_type) else task_types[0] %}
+          {% for t in task_types %}
+          <option value="{{ t }}" {% if selected_task == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+        <input
+          id="qa-task-type-custom"
+          name="task_type"
+          type="text"
+          required
+          maxlength="80"
+          disabled
+          autocomplete="off"
+          value="{{ quick_add_values.task_type if quick_add_values else '' }}"
+          placeholder="Enter custom task type..."
+          class="hidden min-w-0 w-full rounded-lg border border-sky-300 bg-app px-3 py-2 text-sm text-app placeholder:text-app/70 transition focus:bg-app focus:border-brand-600"
+        >
+        <button
+          id="qa-custom-toggle"
+          type="button"
+          aria-label="Toggle custom task type entry"
+          class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg border border-app bg-app/70 px-2.5 py-2 text-xs font-medium text-app/70 shadow-sm transition hover:text-brand-600 hover:border-app/70"
+        >
+          <svg class="custom-toggle-icon w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Custom</span>
+        </button>
+      </div>
     </div>
 
     <div>
