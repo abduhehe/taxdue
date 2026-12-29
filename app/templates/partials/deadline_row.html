@@ -3,7 +3,7 @@
   "due_1m": "bg-amber-50 text-amber-800 border-amber-200",
   "due_3m": "bg-sky-50 text-sky-700 border-sky-200",
   "due_6m": "bg-teal-50 text-teal-700 border-teal-200",
-  "later": "bg-slate-100 text-slate-600 border-slate-200",
+  "later": "bg-app/50 text-app/70 border-app",
   "filed": "bg-emerald-50 text-emerald-700 border-emerald-200",
 } %}
 {% set dot_styles = {
@@ -11,25 +11,25 @@
   "due_1m": "bg-amber-500",
   "due_3m": "bg-sky-500",
   "due_6m": "bg-teal-500",
-  "later": "bg-slate-400",
+  "later": "bg-app/70",
   "filed": "bg-emerald-500",
 } %}
 
-<tr id="deadline-row-{{ item.id }}" class="group transition-colors hover:bg-slate-50/80 {% if item.status == 'filed' %}bg-slate-50/40{% endif %}">
+<tr id="deadline-row-{{ item.id }}" class="group transition-colors hover:bg-app/80 {% if item.status == 'filed' %}bg-app/40{% endif %}">
   <td class="py-3.5 pl-5 pr-3 align-middle">
-    <div class="font-medium {% if item.status == 'filed' %}text-slate-500 line-through decoration-slate-300{% else %}text-slate-900{% endif %}">
+    <div class="font-medium {% if item.status == 'filed' %}text-app/70 line-through decoration-slate-300{% else %}text-app{% endif %}">
       {{ item.client_name }}
     </div>
   </td>
 
   <td class="py-3.5 px-3 align-middle whitespace-nowrap">
-    <span class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700">
+    <span class="inline-flex items-center rounded-md border border-app bg-app px-2 py-0.5 text-xs font-medium text-app">
       {{ item.task_type }}
     </span>
   </td>
 
   <td class="py-3.5 px-3 align-middle whitespace-nowrap tabular-nums">
-    <div class="text-sm font-medium {% if item.status == 'filed' %}text-slate-500{% elif item.bucket == 'overdue' %}text-red-700{% else %}text-slate-800{% endif %}">
+    <div class="text-sm font-medium {% if item.status == 'filed' %}text-app/70{% elif item.bucket == 'overdue' %}text-red-700{% else %}text-app{% endif %}">
       {{ item.due_date_display }}
     </div>
   </td>
@@ -50,6 +50,22 @@
 
   <td class="py-3.5 pl-3 pr-5 align-middle text-right whitespace-nowrap no-print">
     <div class="inline-flex items-center justify-end gap-1.5">
+      {% if request.path == '/history' %}
+      <!-- Undo button for History view -->
+      <div class="inline-flex items-center rounded-lg border border-app bg-app px-2.5 py-1 text-xs font-medium text-app transition hover:bg-app/50">
+        <button
+          type="button"
+          hx-post="/deadlines/{{ item.id }}/reopen"
+          hx-target="#history-table-container"
+          hx-swap="outerHTML"
+          hx-include="#filter-form"
+          title="Reopen as active"
+          aria-label="Reopen {{ item.client_name }}"
+        >
+          Undo
+        </button>
+      </div>
+      {% else %}
       {% if item.status == 'active' %}
       <!-- Segmented one-click Mark Filed + Roll Forward +1 year -->
       <div class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50/60 overflow-hidden shadow-sm">
@@ -88,7 +104,7 @@
         hx-swap="outerHTML"
         hx-include="#filter-form"
         title="Create next year's deadline ({{ item.next_due_date_display }})"
-        class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 tabular-nums"
+        class="inline-flex items-center rounded-lg border border-app bg-app px-2.5 py-1 text-xs font-medium text-app transition hover:bg-app/50 tabular-nums"
       >
         Roll +1y
       </button>
@@ -99,10 +115,11 @@
         hx-swap="outerHTML"
         hx-include="#filter-form"
         title="Reopen as active"
-        class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+        class="inline-flex items-center rounded-lg border border-app bg-app px-2.5 py-1 text-xs font-medium text-app/70 transition hover:bg-app/50"
       >
         Reopen
       </button>
+      {% endif %}
       {% endif %}
 
       <button
@@ -112,7 +129,7 @@
         hx-swap="outerHTML"
         title="Edit deadline"
         aria-label="Edit {{ item.client_name }}"
-        class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+        class="rounded-lg p-1.5 text-app/70 transition hover:bg-app/50 hover:text-app"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 20h9"></path>
@@ -129,7 +146,7 @@
         hx-confirm="Delete deadline for {{ item.client_name }} ({{ item.task_type }}, {{ item.due_date_display }})?"
         title="Delete deadline"
         aria-label="Delete {{ item.client_name }}"
-        class="rounded-lg p-1.5 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+        class="rounded-lg p-1.5 text-app/70 transition hover:bg-red-50 hover:text-red-600"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="3 6 5 6 21 6"></polyline>

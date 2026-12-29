@@ -1,7 +1,7 @@
 {% set tone = {
-  "success": "border-emerald-200 bg-white text-slate-900",
+  "success": "border-emerald-200 bg-app text-app",
   "error": "border-red-200 bg-red-50 text-red-800",
-  "info": "border-slate-200 bg-white text-slate-800",
+  "info": "border-app bg-app text-app",
 } %}
 {% set dot = {
   "success": "bg-emerald-500",
@@ -34,7 +34,7 @@
       type="button"
       onclick="this.closest('[data-toast]').remove()"
       aria-label="Dismiss notification"
-      class="ml-1 shrink-0 text-slate-400 hover:text-slate-600 text-base leading-none"
+      class="ml-1 shrink-0 text-app/70 hover:text-app/70 text-base leading-none"
     >&times;</button>
   </div>
 </div>

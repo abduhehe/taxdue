@@ -17,13 +17,13 @@
           autofocus
           value="{{ item.client_name }}"
           aria-label="Client name"
-          class="w-full rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-brand-600"
+          class="w-full rounded-lg border border-sky-300 bg-app px-3 py-1.5 text-sm text-app focus:border-brand-600"
         >
         <select
           name="task_type"
           required
           aria-label="Task type"
-          class="w-full rounded-lg border border-sky-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-brand-600"
+          class="w-full rounded-lg border border-sky-300 bg-app px-2.5 py-1.5 text-sm text-app focus:border-brand-600"
         >
           {% for t in task_types %}
           <option value="{{ t }}" {% if item.task_type == t %}selected{% endif %}>{{ t }}</option>
@@ -35,7 +35,7 @@
           required
           value="{{ item.due_date }}"
           aria-label="Due date"
-          class="w-full rounded-lg border border-sky-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 tabular-nums focus:border-brand-600"
+          class="w-full rounded-lg border border-sky-300 bg-app px-2.5 py-1.5 text-sm text-app tabular-nums focus:border-brand-600"
         >
         <div class="flex items-center justify-end gap-1.5">
           <button
@@ -50,7 +50,7 @@
             hx-get="/deadlines/{{ item.id }}/row"
             hx-target="#deadline-row-{{ item.id }}"
             hx-swap="outerHTML"
-            class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+            class="rounded-lg border border-app bg-app px-3 py-1.5 text-xs font-medium text-app/70 transition hover:bg-app/50"
           >
             Cancel
           </button>

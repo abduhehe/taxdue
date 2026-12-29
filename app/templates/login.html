@@ -4,7 +4,7 @@
 {% block body %}
 <main class="flex-1 flex items-center justify-center px-4 py-12">
   <div class="w-full max-w-sm">
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
+    <div class="bg-app border border-app rounded-2xl shadow-sm p-8">
       <div class="flex items-center gap-3 mb-6">
         <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -15,9 +15,26 @@
             <path d="m9 16 2 2 4-4"></path>
           </svg>
         </div>
-        <div>
-          <h1 class="text-lg font-semibold tracking-tight text-slate-900">{{ app_title }}</h1>
-          <p class="text-xs text-slate-500">UK tax deadline tracker</p>
+        <div class="flex items-center gap-2">
+          <button
+            id="theme-toggle"
+            type="button"
+            class="inline-flex items-center justify-center rounded-lg border border-app bg-app px-2.5 py-1.5 text-app/70 transition hover:bg-app/50 hover:border-app/70"
+            aria-label="Toggle theme"
+          >
+            <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.84" y2="5.84"></line>
+              <line x1="18.36" y1="18.36" x2="19.18" y2="19.18"></line>
+              <line x1="4.22" y1="19.78" x2="5.84" y2="18.36"></line>
+              <line x1="18.36" y1="5.84" x2="19.18" y2="4.22"></line>
+            </svg>
+            <svg id="theme-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7.71 7.71 0 0 0 2.38 15"></path>
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -34,7 +51,7 @@
 
       <form method="post" action="/login" class="space-y-4">
         <div>
-          <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+          <label for="login-password" class="block text-sm font-medium text-app mb-1.5">Password</label>
           <input
             id="login-password"
             name="password"
@@ -43,7 +60,7 @@
             autofocus
             autocomplete="current-password"
             placeholder="Enter access password"
-            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-600 focus:ring-0"
+            class="w-full rounded-lg border border-app/70 bg-app px-3.5 py-2.5 text-sm text-app placeholder:text-app/70 transition focus:border-brand-600 focus:ring-0"
           >
         </div>
         <button
@@ -56,9 +73,35 @@
       </form>
     </div>
 
-    <p class="mt-4 text-center text-xs text-slate-400 tabular-nums">
+    <p class="mt-4 text-center text-xs text-app/70 tabular-nums">
       Self-hosted instance &middot; {{ today_display }}
     </p>
   </div>
+  <script>
+    const themeToggle = document.getElementById('theme-toggle');
+    const sunIcon = document.getElementById('theme-icon-sun');
+    const moonIcon = document.getElementById('theme-icon-moon');
+
+    function updateThemeUI() {
+      const theme = document.documentElement.getAttribute('data-theme');
+      if (theme === 'dark') {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+      } else {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      }
+    }
+
+    updateThemeUI();
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeUI();
+    });
+  </script>
 </main>
 {% endblock %}

@@ -5,11 +5,11 @@
   hx-swap="outerHTML"
   hx-include="#filter-form"
   {% if oob %}hx-swap-oob="outerHTML:#quick-add-form"{% endif %}
-  class="bg-white border border-slate-200 rounded-2xl shadow-sm p-3.5 sm:p-4"
+  class="bg-app border border-app rounded-2xl shadow-sm p-3.5 sm:p-4"
 >
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_210px_175px_auto] gap-2.5 items-end">
     <div>
-      <label for="qa-client-name" class="block text-[11px] font-medium uppercase tracking-wider text-slate-500 mb-1">Client Name</label>
+      <label for="qa-client-name" class="block text-[11px] font-medium uppercase tracking-wider text-app/70 mb-1">Client Name</label>
       <input
         id="qa-client-name"
         name="client_name"
@@ -20,17 +20,17 @@
         autocomplete="off"
         value="{{ quick_add_values.client_name if quick_add_values else '' }}"
         placeholder="e.g. Alder & Finch Ltd"
-        class="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:border-brand-600"
+        class="w-full rounded-lg border border-app bg-app/70 px-3 py-2 text-sm text-app placeholder:text-app/70 transition focus:bg-app focus:border-brand-600"
       >
     </div>
 
     <div>
-      <label for="qa-task-type" class="block text-[11px] font-medium uppercase tracking-wider text-slate-500 mb-1">Task Type</label>
+      <label for="qa-task-type" class="block text-[11px] font-medium uppercase tracking-wider text-app/70 mb-1">Task Type</label>
       <select
         id="qa-task-type"
         name="task_type"
         required
-        class="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 transition focus:bg-white focus:border-brand-600"
+        class="w-full rounded-lg border border-app bg-app/70 px-3 py-2 text-sm text-app transition focus:bg-app focus:border-brand-600"
       >
         {% set selected_task = quick_add_values.task_type if (quick_add_values and quick_add_values.task_type) else task_types[0] %}
         {% for t in task_types %}
@@ -40,14 +40,14 @@
     </div>
 
     <div>
-      <label for="qa-due-date" class="block text-[11px] font-medium uppercase tracking-wider text-slate-500 mb-1">Due Date</label>
+      <label for="qa-due-date" class="block text-[11px] font-medium uppercase tracking-wider text-app/70 mb-1">Due Date</label>
       <input
         id="qa-due-date"
         name="due_date"
         type="date"
         required
         value="{{ quick_add_values.due_date if quick_add_values else '' }}"
-        class="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 tabular-nums transition focus:bg-white focus:border-brand-600"
+        class="w-full rounded-lg border border-app bg-app/70 px-3 py-2 text-sm text-app tabular-nums transition focus:bg-app focus:border-brand-600"
       >
     </div>
 

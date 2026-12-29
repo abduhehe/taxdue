@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS deadlines (
     due_date TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'filed')),
     filed_at TEXT,
+    action_type TEXT,
+    renewed_task_id INTEGER,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
@@ -31,10 +33,8 @@ CREATE INDEX IF NOT EXISTS idx_deadlines_client_name
     ON deadlines (client_name COLLATE NOCASE);
 """
 
-
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
 
 def connect(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -44,7 +44,6 @@ def connect(db_path: Path) -> sqlite3.Connection:
     conn.execute("PRAGMA busy_timeout = 5000;")
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
-
 
 @contextmanager
 def db_session(db_path: Path) -> Iterator[sqlite3.Connection]:
@@ -58,7 +57,6 @@ def db_session(db_path: Path) -> Iterator[sqlite3.Connection]:
     finally:
         conn.close()
 
-
 def init_db(db_path: Path, seed_demo: bool = False, today: date | None = None) -> None:
     with db_session(db_path) as conn:
         conn.executescript(SCHEMA_SQL)
@@ -66,7 +64,9 @@ def init_db(db_path: Path, seed_demo: bool = False, today: date | None = None) -
             existing = conn.execute("SELECT COUNT(*) FROM deadlines").fetchone()[0]
             if existing == 0:
                 _seed_demo_rows(conn, today or date.today())
-
+        
+        # Migration check
+        _migrate_db(conn)
 
 def _seed_demo_rows(conn: sqlite3.Connection, today: date) -> None:
     now = utc_now_iso()
@@ -103,6 +103,20 @@ def _seed_demo_rows(conn: sqlite3.Connection, today: date) -> None:
         ],
     )
 
+def _migrate_db(conn: sqlite3.Connection) -> None:
+    """Add necessary columns to the deadlines table for the new features."""
+    columns = [
+        ("action_type", "TEXT"),
+        ("renewed_task_id", "INTEGER"),
+    ]
+    for col_name, col_type in columns:
+        try:
+            conn.execute(f"ALTER TABLE deadlines ADD COLUMN {col_name} {col_type}")
+        except sqlite3.OperationalError as e:
+            if "duplicate column name" in str(e).lower():
+                pass
+            else:
+                raise
 
 def check_db_health(db_path: Path) -> bool:
     try:

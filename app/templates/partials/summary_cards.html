@@ -5,7 +5,7 @@
     "sub": "Past due date",
     "count": summary.overdue,
     "dot": "bg-red-500",
-    "count_cls": "text-red-700" if summary.overdue > 0 else "text-slate-900",
+    "count_cls": "text-red-700" if summary.overdue > 0 else "text-app",
     "active_cls": "ring-2 ring-red-500 border-red-300 bg-red-50/40",
     "badge_cls": "bg-red-50 text-red-700",
   },
@@ -15,7 +15,7 @@
     "sub": "Within 30 days",
     "count": summary.due_1m,
     "dot": "bg-amber-500",
-    "count_cls": "text-amber-800" if summary.due_1m > 0 else "text-slate-900",
+    "count_cls": "text-amber-800" if summary.due_1m > 0 else "text-app",
     "active_cls": "ring-2 ring-amber-500 border-amber-300 bg-amber-50/40",
     "badge_cls": "bg-amber-50 text-amber-800",
   },
@@ -25,7 +25,7 @@
     "sub": "31–90 days",
     "count": summary.due_3m,
     "dot": "bg-sky-500",
-    "count_cls": "text-sky-800" if summary.due_3m > 0 else "text-slate-900",
+    "count_cls": "text-sky-800" if summary.due_3m > 0 else "text-app",
     "active_cls": "ring-2 ring-sky-500 border-sky-300 bg-sky-50/40",
     "badge_cls": "bg-sky-50 text-sky-700",
   },
@@ -35,7 +35,7 @@
     "sub": "91–180 days",
     "count": summary.due_6m,
     "dot": "bg-teal-500",
-    "count_cls": "text-teal-800" if summary.due_6m > 0 else "text-slate-900",
+    "count_cls": "text-teal-800" if summary.due_6m > 0 else "text-app",
     "active_cls": "ring-2 ring-teal-500 border-teal-300 bg-teal-50/40",
     "badge_cls": "bg-teal-50 text-teal-700",
   },
@@ -54,10 +54,10 @@
     type="button"
     onclick="setBucketFilter('{{ card.key }}')"
     aria-pressed="{{ 'true' if is_active else 'false' }}"
-    class="text-left rounded-2xl border p-4 sm:p-5 transition duration-150 bg-white shadow-sm hover:border-slate-300 hover:shadow {{ card.active_cls if is_active else 'border-slate-200' }}"
+    class="text-left rounded-2xl border p-4 sm:p-5 transition duration-150 bg-app shadow-sm hover:border-app/70 hover:shadow {{ card.active_cls if is_active else 'border-app' }}"
   >
     <div class="flex items-center justify-between gap-2">
-      <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600">
+      <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-app/70">
         <span class="w-2 h-2 rounded-full {{ card.dot }}"></span>
         {{ card.label }}
       </span>
@@ -67,7 +67,7 @@
     </div>
     <div class="mt-2.5 flex items-baseline justify-between gap-2">
       <span class="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums {{ card.count_cls }}">{{ card.count }}</span>
-      <span class="text-[11px] text-slate-400">{{ card.sub }}</span>
+      <span class="text-[11px] text-app">{{ card.sub }}</span>
     </div>
   </button>
   {% endfor %}
