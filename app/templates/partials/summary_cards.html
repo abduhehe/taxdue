@@ -7,7 +7,7 @@
     "dot": "bg-red-500",
     "count_cls": "text-red-700" if summary.overdue > 0 else "text-app",
     "active_cls": "ring-2 ring-red-500 border-red-300 bg-red-50/40",
-    "badge_cls": "bg-red-50 text-red-700",
+    "badge_cls": "status-error",
   },
   {
     "key": "due_1m",
@@ -17,7 +17,7 @@
     "dot": "bg-amber-500",
     "count_cls": "text-amber-800" if summary.due_1m > 0 else "text-app",
     "active_cls": "ring-2 ring-amber-500 border-amber-300 bg-amber-50/40",
-    "badge_cls": "bg-amber-50 text-amber-800",
+    "badge_cls": "status-warning",
   },
   {
     "key": "due_3m",
@@ -27,7 +27,7 @@
     "dot": "bg-sky-500",
     "count_cls": "text-sky-800" if summary.due_3m > 0 else "text-app",
     "active_cls": "ring-2 ring-sky-500 border-sky-300 bg-sky-50/40",
-    "badge_cls": "bg-sky-50 text-sky-700",
+    "badge_cls": "status-info",
   },
   {
     "key": "due_6m",
@@ -37,7 +37,7 @@
     "dot": "bg-teal-500",
     "count_cls": "text-teal-800" if summary.due_6m > 0 else "text-app",
     "active_cls": "ring-2 ring-teal-500 border-teal-300 bg-teal-50/40",
-    "badge_cls": "bg-teal-50 text-teal-700",
+    "badge_cls": "status-success",
   },
 ] %}
 
